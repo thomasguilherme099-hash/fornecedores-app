@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparativo de Performance de Fornecedores - JSONBin</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+        }
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+        }
+        .btn-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .table thead th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+        }
+        .supplier-card {
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        .supplier-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        .score-badge {
+            font-size: 1.2rem;
+            padding: 10px 15px;
+            border-radius: 50px;
+        }
+        .criteria-weight {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .edit-mode {
+            border-left-color: #ffc107 !important;
+            background-color: #fffbf0;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+        }
+        .metric-item {
+            text-align: center;
+        }
+        .metric-item small {
+            display: block;
+            margin-bottom: 2px;
+            font-size: 0.75rem;
+        }
+        .auto-diagnosis {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid #17a2b8;
+        }
+        .diagnosis-icon {
+            color: #17a2b8;
+            margin-right: 8px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            justify-content: flex-end;
+        }
+        .auth-status {
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .auth-status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .auth-status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .auth-status.warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .auth-status.loading {
+            background-color: #cce7ff;
+            color: #004085;
+            border: 1px solid #b3d7ff;
+        }
+        .sync-status {
+            margin-left: 10px;
+            font-weight: bold;
+        }
+        .calculation-explanation {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #2196f3;
+        }
+        .calculation-explanation h6 {
+            color: #1976d2;
+            margin-bottom: 15px;
+        }
+        .calculation-explanation .formula {
+            background: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+        .calculated-field {
+            background-color: #e8f5e8;
+            border: 2px solid #28a745;
+        }
+        .calculated-field:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+        .evolution-indicator {
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+        .evolution-up {
+            color: #28a745;
+        }
+        .evolution-down {
+            color: #dc3545;
+        }
+        .evolution-stable {
+            color: #6c757d;
+        }
+        .comparison-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .supplier-selector {
+            margin-bottom: 15px;
+        }
+        .analysis-card {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+        }
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .trend-up {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .trend-down {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .trend-stable {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1 class="text-center mb-0">
+                <i class="fas fa-chart-line me-3"></i>
+                Comparativo de Performance de Fornecedores
+            </h1>
+            <p class="text-center mb-0 mt-2">Ferramenta Integrada com JSONBin - Análise Avançada</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Explicação do Cálculo da Pontuação -->
+        <div class="calculation-explanation">
+            <h6><i class="fas fa-calculator me-2"></i>Como a Pontuação é Calculada</h6>
+            <p><strong>A pontuação total é calculada através de uma média ponderada</strong> onde cada critério contribui de acordo com sua importância (peso) e seu valor normalizado.</p>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>1. Normalização (Escala 0-5)</h6>
+                    <ul>
+                        <li><strong>Critérios Qualitativos:</strong> Já em escala 1-5</li>
+                        <li><strong>Entrega:</strong> Percentual convertido para 0-5</li>
+                        <li><strong>Faturamento R$ e Estoque:</strong> Maior valor = melhor pontuação</li>
+                        <li><strong>DDE e Estoque +120 dias:</strong> Menor valor = melhor pontuação</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h6>2. Fórmula da Média Ponderada</h6>
+                    <div class="formula">
+                        Pontuação = Σ(Valor Normalizado × Peso) / Σ(Pesos)
+                    </div>
+                    <p><small>Onde cada critério é multiplicado pelo seu peso e dividido pela soma total dos pesos.</small></p>
+                </div>
+            </div>
+            
+            <div class="row mt-3">
+                <div class="col-12">
+                    <h6>3. Interpretação do DDE (Dias de Estoque)</h6>
+                    <ul>
+                        <li><strong>≤30 dias:</strong> Estoque Crítico - risco de ruptura</li>
+                        <li><strong>31-90 dias:</strong> Gestão Adequada</li>
+                        <li><strong>>90 dias:</strong> Possível Excesso de Estoque</li>
+                    </ul>
+                    <div class="formula">DDE = (Estoque R$ ÷ Faturamento R$) × 30 dias</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuração de Pesos -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-weight-hanging me-2"></i>Configuração de Pesos dos Critérios</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="criteria-weight">
+                            <label class="form-label">Qualidade</label>
+                            <input type="range" class="form-range" id="pesoQualidade" min="1" max="10" value="8" oninput="updateWeights()">
+                            <span class="badge bg-primary" id="pesoQualidadeValue">8</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="criteria-weight">
+                            <label class="form-label">Entrega</label>
+                            <input type="range" class="form-range" id="pesoEntrega" min="1" max="10" value="7" oninput="updateWeights()">
+                            <span class="badge bg-primary" id="pesoEntregaValue">7</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="criteria-weight">
+                            <label class="form-label">Preço</label>
+                            <input type="range" class="form-range" id="pesoPreco" min="1" max="10" value="6" oninput="updateWeights()">
+                            <span class="badge bg-primary" id="pesoPrecoValue">6</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="criteria-weight">
+                            <label class="form-label">Comunicação</label>
+                            <input type="range" class="form-range" id="pesoComunicacao" min="1" max="10" value="5" oninput="updateWeights()">
+                            <span class="badge bg-primary" id="pesoComunicacaoValue">5</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="criteria-weight">
+                            <label class="form-label">Suporte</label>
+                            <input type="range" class="form-range" id="pesoSuporte" min="1" max="10" value="4" oninput="updateWeights()">
+                            <span class="badge bg-primary" id="pesoSuporteValue">4</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="criteria-weight">
+                            <label class="form-label">Faturamento R$</label>
+                            <input type="range" class="form-range" id="pesoFaturamentoR" min="1" max="10" value="8" oninput="updateWeights()">
+                            <span class="badge bg-primary" id="pesoFaturamentoRValue">8</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="criteria-weight">
+                            <label class="form-label">Estoque</label>
+                            <input type="range" class="form-range" id="pesoEstoque" min="1" max="10" value="5" oninput="updateWeights()">
+                            <span class="badge bg-primary" id="pesoEstoqueValue">5</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="criteria-weight">
+                            <label class="form-label">DDE (Dias de Estoque)</label>
+                            <input type="range" class="form-range" id="pesoDde" min="1" max="10" value="6" oninput="updateWeights()">
+                            <span class="badge bg-primary" id="pesoDdeValue">6</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="criteria-weight">
+                            <label class="form-label">Estoque +120 dias</label>
+                            <input type="range" class="form-range" id="pesoEstoque120" min="1" max="10" value="6" oninput="updateWeights()">
+                            <span class="badge bg-primary" id="pesoEstoque120Value">6</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulário de Cadastro/Edição -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0" id="formTitle"><i class="fas fa-plus-circle me-2"></i>Cadastrar Novo Fornecedor</h5>
+            </div>
+            <div class="card-body">
+                <form id="supplierForm">
+                    <input type="hidden" id="supplierId">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nome do Fornecedor *</label>
+                                <input type="text" class="form-control" id="nome" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Categoria</label>
+                                <select class="form-select" id="categoria">
+                                    <option value="">Selecione uma categoria</option>
+                                    <option value="Matéria Prima">Matéria Prima</option>
+                                    <option value="Embalagem">Embalagem</option>
+                                    <option value="Serviços">Serviços</option>
+                                    <option value="Equipamentos">Equipamentos</option>
+                                    <option value="Revendedor">Revendedor</option>
+                                    <option value="Distribuidor">Distribuidor</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="mt-4 mb-3"><i class="fas fa-star me-2"></i>Critérios Qualitativos (1-5)</h6>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Qualidade</label>
+                                <select class="form-select" id="qualidade" required>
+                                    <option value="">Selecione</option>
+                                    <option value="1">1 - Muito Ruim</option>
+                                    <option value="2">2 - Ruim</option>
+                                    <option value="3">3 - Regular</option>
+                                    <option value="4">4 - Bom</option>
+                                    <option value="5">5 - Excelente</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Preço</label>
+                                <select class="form-select" id="preco" required>
+                                    <option value="">Selecione</option>
+                                    <option value="1">1 - Muito Caro</option>
+                                    <option value="2">2 - Caro</option>
+                                    <option value="3">3 - Justo</option>
+                                    <option value="4">4 - Bom</option>
+                                    <option value="5">5 - Excelente</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Comunicação</label>
+                                <select class="form-select" id="comunicacao" required>
+                                    <option value="">Selecione</option>
+                                    <option value="1">1 - Muito Ruim</option>
+                                    <option value="2">2 - Ruim</option>
+                                    <option value="3">3 - Regular</option>
+                                    <option value="4">4 - Bom</option>
+                                    <option value="5">5 - Excelente</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Suporte</label>
+                                <select class="form-select" id="suporte" required>
+                                    <option value="">Selecione</option>
+                                    <option value="1">1 - Muito Ruim</option>
+                                    <option value="2">2 - Ruim</option>
+                                    <option value="3">3 - Regular</option>
+                                    <option value="4">4 - Bom</option>
+                                    <option value="5">5 - Excelente</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="mt-4 mb-3"><i class="fas fa-chart-bar me-2"></i>Métricas Quantitativas</h6>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Entrega (%)</label>
+                                <input type="number" class="form-control" id="entrega" min="0" max="100" step="0.1" required>
+                                <small class="text-muted">Percentual de entregas no prazo</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Faturamento R$</label>
+                                <input type="number" class="form-control" id="faturamentoR" min="0" step="0.01" required oninput="calculateDDE()">
+                                <small class="text-muted">Faturamento mensal em reais</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Estoque R$</label>
+                                <input type="number" class="form-control" id="estoque" min="0" step="0.01" required oninput="calculateDDE()">
+                                <small class="text-muted">Valor do estoque em reais</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">DDE (Dias de Estoque)</label>
+                                <input type="number" class="form-control calculated-field" id="dde" readonly>
+                                <small class="text-success">Calculado automaticamente</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Estoque +120 dias</label>
+                                <input type="number" class="form-control" id="estoque120" min="0" step="0.01" required>
+                                <small class="text-muted">Valor do estoque com mais de 120 dias</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-2"></i>Salvar Fornecedor
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="cancelEdit()">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Comparativo entre Fornecedores -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-balance-scale me-2"></i>Comparativo entre Fornecedores</h5>
+            </div>
+            <div class="card-body">
+                <div class="comparison-section">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="supplier-selector">
+                                <label class="form-label">Selecionar Fornecedores para Comparação:</label>
+                                <div id="supplierCheckboxes">
+                                    <!-- Checkboxes serão gerados dinamicamente -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-primary" onclick="generateComparison()">
+                                <i class="fas fa-chart-bar me-2"></i>Gerar Comparativo
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Histórico de Evolução -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Histórico de Evolução dos Fornecedores</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Selecionar Fornecedor:</label>
+                        <select class="form-select" id="evolutionSupplierSelect" onchange="showEvolutionHistory()">
+                            <option value="">Selecione um fornecedor</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="evolutionChart"></canvas>
+                </div>
+                <div id="evolutionAnalysis" class="mt-3">
+                    <!-- Análise da evolução será exibida aqui -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Análises Inteligentes -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-brain me-2"></i>Análises Inteligentes</h5>
+            </div>
+            <div class="card-body">
+                <div id="intelligentAnalysis">
+                    <!-- Análises serão geradas automaticamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de Fornecedores -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>Fornecedores Cadastrados</h5>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-info btn-sm" onclick="loadFromSheets()">
+                        <i class="fas fa-sync me-2"></i>Atualizar
+                    </button>
+                    <button class="btn btn-success btn-sm" onclick="saveToSheets()">
+                        <i class="fas fa-cloud-upload me-2"></i>Sincronizar
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="suppliersList" class="row">
+                    <!-- Fornecedores serão carregados aqui -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos e Análises -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Análise Comparativa Geral</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela Detalhada -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-table me-2"></i>Tabela Detalhada</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="suppliersTable">
+                        <thead>
+                            <tr>
+                                <th>Fornecedor</th>
+                                <th>Categoria</th>
+                                <th>Qualidade</th>
+                                <th>Entrega</th>
+                                <th>Preço</th>
+                                <th>Comunicação</th>
+                                <th>Suporte</th>
+                                <th>Faturamento R$</th>
+                                <th>Estoque R$</th>
+                                <th>DDE</th>
+                                <th>Estoque +120</th>
+                                <th>Pontuação</th>
+                                <th>Tendência</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="suppliersTableBody">
+                            <!-- Dados serão carregados aqui -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Configurações do JSONBin
+        const JSONBIN_API_KEY = '$2a$10$Mj.3K6LTZC8V67KsaVe4keqrQxqtxFoZj9aviO.LqJGG17JkqT5ie';
+        const JSONBIN_BIN_ID = '689e33d543b1c97be91e6a87';
+        const JSONBIN_BASE_URL = 'https://api.jsonbin.io/v3';
+
+        // Variáveis globais
+        let suppliers = [];
+        let editingId = null;
+        let performanceChart = null;
+        let comparisonChart = null;
+        let evolutionChart = null;
+
+        // Inicialização automática
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        async function initializeApp() {
+            try {
+                showAuthStatus('loading', 'Conectando ao JSONBin...');
+                await loadFromSheets();
+                showAuthStatus('success', 'Conectado ao JSONBin com sucesso!');
+                updateDisplay();
+                generateIntelligentAnalysis();
+            } catch (error) {
+                console.error('Erro na inicialização:', error);
+                showAuthStatus('error', 'Erro ao conectar com JSONBin: ' + error.message);
+            }
+        }
+
+        function showAuthStatus(type, message) {
+            // Função mantida para compatibilidade
+            console.log(`${type}: ${message}`);
+        }
+
+        // Função para calcular DDE automaticamente
+        function calculateDDE() {
+            const faturamento = parseFloat(document.getElementById('faturamentoR').value) || 0;
+            const estoque = parseFloat(document.getElementById('estoque').value) || 0;
+            
+            if (faturamento > 0) {
+                const dde = (estoque / faturamento) * 30;
+                document.getElementById('dde').value = dde.toFixed(2);
+            } else {
+                document.getElementById('dde').value = '';
+            }
+        }
+
+        // Carregar dados do JSONBin
+        async function loadFromSheets() {
+            try {
+                const response = await fetch(`${JSONBIN_BASE_URL}/b/${JSONBIN_BIN_ID}/latest`, {
+                    method: 'GET',
+                    headers: {
+                        'X-Master-Key': JSONBIN_API_KEY,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP: ${response.status}`);
+                }
+
+                const data = await response.json();
+                suppliers = data.record.suppliers || [];
+                updateDisplay();
+                updateSupplierSelectors();
+                generateIntelligentAnalysis();
+            } catch (error) {
+                console.error('Erro ao carregar dados:', error);
+                suppliers = [];
+            }
+        }
+
+        // Salvar dados no JSONBin
+        async function saveToSheets() {
+            try {
+                const dataToSave = {
+                    suppliers: suppliers,
+                    lastUpdate: new Date().toISOString()
+                };
+
+                const response = await fetch(`${JSONBIN_BASE_URL}/b/${JSONBIN_BIN_ID}`, {
+                    method: 'PUT',
+                    headers: {
+                        'X-Master-Key': JSONBIN_API_KEY,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(dataToSave)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP: ${response.status}`);
+                }
+
+                console.log('Dados salvos com sucesso!');
+            } catch (error) {
+                console.error('Erro ao salvar dados:', error);
+            }
+        }
+
+        // Submissão do formulário
+        document.getElementById('supplierForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const currentScore = calculateScore({
+                qualidade: parseInt(document.getElementById('qualidade').value),
+                entrega: parseFloat(document.getElementById('entrega').value),
+                preco: parseInt(document.getElementById('preco').value),
+                comunicacao: parseInt(document.getElementById('comunicacao').value),
+                suporte: parseInt(document.getElementById('suporte').value),
+                faturamentoR: parseFloat(document.getElementById('faturamentoR').value),
+                estoque: parseFloat(document.getElementById('estoque').value),
+                dde: parseFloat(document.getElementById('dde').value),
+                estoque120: parseFloat(document.getElementById('estoque120').value)
+            });
+
+            const formData = {
+                id: editingId || Date.now().toString(),
+                nome: document.getElementById('nome').value,
+                categoria: document.getElementById('categoria').value,
+                qualidade: parseInt(document.getElementById('qualidade').value),
+                entrega: parseFloat(document.getElementById('entrega').value),
+                preco: parseInt(document.getElementById('preco').value),
+                comunicacao: parseInt(document.getElementById('comunicacao').value),
+                suporte: parseInt(document.getElementById('suporte').value),
+                faturamentoR: parseFloat(document.getElementById('faturamentoR').value),
+                estoque: parseFloat(document.getElementById('estoque').value),
+                dde: parseFloat(document.getElementById('dde').value),
+                estoque120: parseFloat(document.getElementById('estoque120').value),
+                history: []
+            };
+
+            if (editingId) {
+                const index = suppliers.findIndex(s => s.id === editingId);
+                if (index !== -1) {
+                    // Preservar histórico existente
+                    formData.history = suppliers[index].history || [];
+                    
+                    // Adicionar nova avaliação ao histórico
+                    const lastScore = formData.history.length > 0 ? formData.history[formData.history.length - 1].score : null;
+                    formData.history.push({
+                        date: new Date().toISOString(),
+                        score: currentScore,
+                        previousScore: lastScore,
+                        data: { ...formData }
+                    });
+                    
+                    suppliers[index] = formData;
+                }
+            } else {
+                // Novo fornecedor - primeira avaliação
+                formData.history = [{
+                    date: new Date().toISOString(),
+                    score: currentScore,
+                    previousScore: null,
+                    data: { ...formData }
+                }];
+                suppliers.push(formData);
+            }
+
+            // Salvar automaticamente
+            await saveToSheets();
+            
+            // Resetar formulário
+            this.reset();
+            editingId = null;
+            document.getElementById('formTitle').innerHTML = '<i class="fas fa-plus-circle me-2"></i>Cadastrar Novo Fornecedor';
+            
+            updateDisplay();
+            updateSupplierSelectors();
+            generateIntelligentAnalysis();
+        });
+
+        function updateWeights() {
+            // Atualizar valores dos pesos
+            document.getElementById('pesoQualidadeValue').textContent = document.getElementById('pesoQualidade').value;
+            document.getElementById('pesoEntregaValue').textContent = document.getElementById('pesoEntrega').value;
+            document.getElementById('pesoPrecoValue').textContent = document.getElementById('pesoPreco').value;
+            document.getElementById('pesoComunicacaoValue').textContent = document.getElementById('pesoComunicacao').value;
+            document.getElementById('pesoSuporteValue').textContent = document.getElementById('pesoSuporte').value;
+            document.getElementById('pesoFaturamentoRValue').textContent = document.getElementById('pesoFaturamentoR').value;
+            document.getElementById('pesoEstoqueValue').textContent = document.getElementById('pesoEstoque').value;
+            document.getElementById('pesoDdeValue').textContent = document.getElementById('pesoDde').value;
+            document.getElementById('pesoEstoque120Value').textContent = document.getElementById('pesoEstoque120').value;
+            
+            updateDisplay();
+            generateIntelligentAnalysis();
+        }
+
+        function calculateScore(supplier) {
+            const weights = {
+                qualidade: parseInt(document.getElementById('pesoQualidade').value),
+                entrega: parseInt(document.getElementById('pesoEntrega').value),
+                preco: parseInt(document.getElementById('pesoPreco').value),
+                comunicacao: parseInt(document.getElementById('pesoComunicacao').value),
+                suporte: parseInt(document.getElementById('pesoSuporte').value),
+                faturamentoR: parseInt(document.getElementById('pesoFaturamentoR').value),
+                estoque: parseInt(document.getElementById('pesoEstoque').value),
+                dde: parseInt(document.getElementById('pesoDde').value),
+                estoque120: parseInt(document.getElementById('pesoEstoque120').value)
+            };
+
+            // Normalizar valores
+            const normalized = {
+                qualidade: supplier.qualidade,
+                entrega: (supplier.entrega / 100) * 5,
+                preco: supplier.preco,
+                comunicacao: supplier.comunicacao,
+                suporte: supplier.suporte,
+                faturamentoR: normalizeValue(supplier.faturamentoR, 'faturamentoR'),
+                estoque: normalizeValue(supplier.estoque, 'estoque'),
+                dde: normalizeValue(supplier.dde, 'dde', true), // Inverso: menor é melhor
+                estoque120: normalizeValue(supplier.estoque120, 'estoque120', true) // Inverso: menor é melhor
+            };
+
+            // Calcular pontuação ponderada
+            let totalScore = 0;
+            let totalWeight = 0;
+
+            for (const [key, value] of Object.entries(normalized)) {
+                if (!isNaN(value) && weights[key]) {
+                    totalScore += value * weights[key];
+                    totalWeight += weights[key];
+                }
+            }
+
+            return totalWeight > 0 ? (totalScore / totalWeight) : 0;
+        }
+
+        function normalizeValue(value, type, inverse = false) {
+            if (isNaN(value) || value === null || value === undefined) return 0;
+            
+            const values = suppliers.map(s => s[type]).filter(v => !isNaN(v) && v !== null);
+            if (values.length === 0) return 2.5;
+            
+            const min = Math.min(...values);
+            const max = Math.max(...values);
+            
+            if (min === max) return 2.5;
+            
+            let normalized = ((value - min) / (max - min)) * 5;
+            
+            return inverse ? (5 - normalized) : normalized;
+        }
+
+        function getTrendIndicator(supplier) {
+            if (!supplier.history || supplier.history.length < 2) {
+                return '<span class="trend-indicator trend-stable"><i class="fas fa-minus"></i> Novo</span>';
+            }
+
+            const currentScore = supplier.history[supplier.history.length - 1].score;
+            const previousScore = supplier.history[supplier.history.length - 2].score;
+            const difference = currentScore - previousScore;
+
+            if (Math.abs(difference) < 0.1) {
+                return '<span class="trend-indicator trend-stable"><i class="fas fa-equals"></i> Estável</span>';
+            } else if (difference > 0) {
+                return `<span class="trend-indicator trend-up"><i class="fas fa-arrow-up"></i> +${difference.toFixed(1)}</span>`;
+            } else {
+                return `<span class="trend-indicator trend-down"><i class="fas fa-arrow-down"></i> ${difference.toFixed(1)}</span>`;
+            }
+        }
+
+        function updateDisplay() {
+            updateSuppliersList();
+            updateSuppliersTable();
+            updateChart();
+        }
+
+        function updateSuppliersList() {
+            const container = document.getElementById('suppliersList');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            if (suppliers.length === 0) {
+                container.innerHTML = '<div class="col-12"><p class="text-muted text-center">Nenhum fornecedor cadastrado</p></div>';
+                return;
+            }
+
+            const sortedSuppliers = [...suppliers].sort((a, b) => calculateScore(b) - calculateScore(a));
+
+            sortedSuppliers.forEach(supplier => {
+                const score = calculateScore(supplier);
+                const scoreClass = score >= 4 ? 'success' : score >= 3 ? 'warning' : 'danger';
+                const trendIndicator = getTrendIndicator(supplier);
+                
+                const card = document.createElement('div');
+                card.className = 'col-md-6 col-lg-4';
+                card.innerHTML = `
+                    <div class="card supplier-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0">${supplier.nome}</h6>
+                                <span class="badge bg-${scoreClass} score-badge">${score.toFixed(1)}</span>
+                            </div>
+                            <p class="text-muted small mb-2">${supplier.categoria || 'Sem categoria'}</p>
+                            <div class="mb-2">${trendIndicator}</div>
+                            
+                            <div class="metrics-grid">
+                                <div class="metric-item">
+                                    <small>Qualidade</small>
+                                    <strong>${supplier.qualidade}/5</strong>
+                                </div>
+                                <div class="metric-item">
+                                    <small>Entrega</small>
+                                    <strong>${supplier.entrega}%</strong>
+                                </div>
+                                <div class="metric-item">
+                                    <small>DDE</small>
+                                    <strong>${supplier.dde?.toFixed(1) || 0} dias</strong>
+                                </div>
+                                <div class="metric-item">
+                                    <small>Faturamento</small>
+                                    <strong>R$ ${supplier.faturamentoR?.toLocaleString() || 0}</strong>
+                                </div>
+                            </div>
+                            
+                            <div class="action-buttons mt-3">
+                                <button class="btn btn-sm btn-info" onclick="showSupplierHistory('${supplier.id}')" title="Ver Histórico">
+                                    <i class="fas fa-history"></i>
+                                </button>
+                                <button class="btn btn-sm btn-warning" onclick="editSupplier('${supplier.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteSupplier('${supplier.id}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateSuppliersTable() {
+            const tbody = document.getElementById('suppliersTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            const sortedSuppliers = [...suppliers].sort((a, b) => calculateScore(b) - calculateScore(a));
+
+            sortedSuppliers.forEach(supplier => {
+                const score = calculateScore(supplier);
+                const trendIndicator = getTrendIndicator(supplier);
+                const row = tbody.insertRow();
+                
+                row.innerHTML = `
+                    <td>${supplier.nome}</td>
+                    <td>${supplier.categoria || '-'}</td>
+                    <td>${supplier.qualidade}/5</td>
+                    <td>${supplier.entrega}%</td>
+                    <td>${supplier.preco}/5</td>
+                    <td>${supplier.comunicacao}/5</td>
+                    <td>${supplier.suporte}/5</td>
+                    <td>R$ ${supplier.faturamentoR?.toLocaleString() || 0}</td>
+                    <td>R$ ${supplier.estoque?.toLocaleString() || 0}</td>
+                    <td>${supplier.dde?.toFixed(1) || 0} dias</td>
+                    <td>R$ ${supplier.estoque120?.toLocaleString() || 0}</td>
+                    <td><span class="badge bg-${score >= 4 ? 'success' : score >= 3 ? 'warning' : 'danger'}">${score.toFixed(1)}</span></td>
+                    <td>${trendIndicator}</td>
+                    <td>
+                        <button class="btn btn-sm btn-info me-1" onclick="showSupplierHistory('${supplier.id}')" title="Ver Histórico">
+                            <i class="fas fa-history"></i>
+                        </button>
+                        <button class="btn btn-sm btn-warning me-1" onclick="editSupplier('${supplier.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteSupplier('${supplier.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+            });
+        }
+
+        function updateChart() {
+            const ctx = document.getElementById('performanceChart');
+            if (!ctx) return;
+            
+            if (performanceChart) {
+                performanceChart.destroy();
+            }
+
+            if (suppliers.length === 0) return;
+
+            const sortedSuppliers = [...suppliers].sort((a, b) => calculateScore(b) - calculateScore(a));
+            const labels = sortedSuppliers.map(s => s.nome);
+            const scores = sortedSuppliers.map(s => calculateScore(s));
+
+            performanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Pontuação',
+                        data: scores,
+                        backgroundColor: scores.map(score => 
+                            score >= 4 ? '#28a745' : score >= 3 ? '#ffc107' : '#dc3545'
+                        ),
+                        borderColor: scores.map(score => 
+                            score >= 4 ? '#1e7e34' : score >= 3 ? '#e0a800' : '#c82333'
+                        ),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 5
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateSupplierSelectors() {
+            // Atualizar checkboxes para comparação
+            const checkboxContainer = document.getElementById('supplierCheckboxes');
+            if (checkboxContainer) {
+                checkboxContainer.innerHTML = '';
+                suppliers.forEach(supplier => {
+                    const div = document.createElement('div');
+                    div.className = 'form-check';
+                    div.innerHTML = `
+                        <input class="form-check-input" type="checkbox" value="${supplier.id}" id="compare_${supplier.id}">
+                        <label class="form-check-label" for="compare_${supplier.id}">
+                            ${supplier.nome} (${supplier.categoria || 'Sem categoria'})
+                        </label>
+                    `;
+                    checkboxContainer.appendChild(div);
+                });
+            }
+
+            // Atualizar select para evolução
+            const evolutionSelect = document.getElementById('evolutionSupplierSelect');
+            if (evolutionSelect) {
+                evolutionSelect.innerHTML = '<option value="">Selecione um fornecedor</option>';
+                suppliers.forEach(supplier => {
+                    const option = document.createElement('option');
+                    option.value = supplier.id;
+                    option.textContent = `${supplier.nome} (${supplier.categoria || 'Sem categoria'})`;
+                    evolutionSelect.appendChild(option);
+                });
+            }
+        }
+
+        function generateComparison() {
+            const selectedSuppliers = [];
+            const checkboxes = document.querySelectorAll('#supplierCheckboxes input[type="checkbox"]:checked');
+            
+            checkboxes.forEach(checkbox => {
+                const supplier = suppliers.find(s => s.id === checkbox.value);
+                if (supplier) {
+                    selectedSuppliers.push(supplier);
+                }
+            });
+
+            if (selectedSuppliers.length < 2) {
+                alert('Selecione pelo menos 2 fornecedores para comparação.');
+                return;
+            }
+
+            const ctx = document.getElementById('comparisonChart');
+            if (!ctx) return;
+
+            if (comparisonChart) {
+                comparisonChart.destroy();
+            }
+
+            const labels = ['Qualidade', 'Entrega', 'Preço', 'Comunicação', 'Suporte', 'Faturamento', 'Estoque', 'DDE', 'Estoque +120'];
+            const datasets = selectedSuppliers.map((supplier, index) => {
+                const colors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'];
+                return {
+                    label: supplier.nome,
+                    data: [
+                        supplier.qualidade,
+                        (supplier.entrega / 100) * 5,
+                        supplier.preco,
+                        supplier.comunicacao,
+                        supplier.suporte,
+                        normalizeValue(supplier.faturamentoR, 'faturamentoR'),
+                        normalizeValue(supplier.estoque, 'estoque'),
+                        normalizeValue(supplier.dde, 'dde', true),
+                        normalizeValue(supplier.estoque120, 'estoque120', true)
+                    ],
+                    backgroundColor: colors[index % colors.length] + '20',
+                    borderColor: colors[index % colors.length],
+                    borderWidth: 2
+                };
+            });
+
+            comparisonChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 5
+                        }
+                    }
+                }
+            });
+        }
+
+        function showEvolutionHistory() {
+            const supplierId = document.getElementById('evolutionSupplierSelect').value;
+            if (!supplierId) return;
+
+            const supplier = suppliers.find(s => s.id === supplierId);
+            if (!supplier || !supplier.history || supplier.history.length === 0) {
+                document.getElementById('evolutionAnalysis').innerHTML = '<p class="text-muted">Nenhum histórico disponível para este fornecedor.</p>';
+                return;
+            }
+
+            const ctx = document.getElementById('evolutionChart');
+            if (!ctx) return;
+
+            if (evolutionChart) {
+                evolutionChart.destroy();
+            }
+
+            const labels = supplier.history.map(h => new Date(h.date).toLocaleDateString('pt-BR'));
+            const scores = supplier.history.map(h => h.score);
+
+            evolutionChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Pontuação ao Longo do Tempo',
+                        data: scores,
+                        borderColor: '#667eea',
+                        backgroundColor: '#667eea20',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 5
+                        }
+                    }
+                }
+            });
+
+            // Análise da evolução
+            const analysisContainer = document.getElementById('evolutionAnalysis');
+            let analysisText = '<h6>Análise da Evolução:</h6>';
+            
+            if (supplier.history.length >= 2) {
+                const firstScore = supplier.history[0].score;
+                const lastScore = supplier.history[supplier.history.length - 1].score;
+                const difference = lastScore - firstScore;
+                
+                if (Math.abs(difference) < 0.1) {
+                    analysisText += '<p><i class="fas fa-equals text-warning"></i> <strong>Performance Estável:</strong> O fornecedor mantém uma performance consistente ao longo do tempo.</p>';
+                } else if (difference > 0) {
+                    analysisText += `<p><i class="fas fa-arrow-up text-success"></i> <strong>Melhoria Contínua:</strong> O fornecedor melhorou sua pontuação em ${difference.toFixed(1)} pontos desde a primeira avaliação.</p>`;
+                } else {
+                    analysisText += `<p><i class="fas fa-arrow-down text-danger"></i> <strong>Declínio na Performance:</strong> O fornecedor teve uma queda de ${Math.abs(difference).toFixed(1)} pontos desde a primeira avaliação.</p>`;
+                }
+            }
+
+            analysisContainer.innerHTML = analysisText;
+        }
+
+        function showSupplierHistory(supplierId) {
+            document.getElementById('evolutionSupplierSelect').value = supplierId;
+            showEvolutionHistory();
+            
+            // Scroll para a seção de histórico
+            document.querySelector('#evolutionChart').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateIntelligentAnalysis() {
+            const analysisContainer = document.getElementById('intelligentAnalysis');
+            if (!analysisContainer || suppliers.length === 0) {
+                if (analysisContainer) {
+                    analysisContainer.innerHTML = '<p class="text-muted">Adicione fornecedores para ver análises inteligentes.</p>';
+                }
+                return;
+            }
+
+            let analysisHTML = '';
+
+            // 1. Ranking por categoria
+            const categorias = [...new Set(suppliers.map(s => s.categoria).filter(c => c))];
+            if (categorias.length > 0) {
+                analysisHTML += '<div class="analysis-card"><h6><i class="fas fa-trophy me-2"></i>Melhores Fornecedores por Categoria</h6>';
+                categorias.forEach(categoria => {
+                    const fornecedoresCategoria = suppliers.filter(s => s.categoria === categoria);
+                    if (fornecedoresCategoria.length > 0) {
+                        const melhor = fornecedoresCategoria.reduce((prev, current) => 
+                            calculateScore(current) > calculateScore(prev) ? current : prev
+                        );
+                        analysisHTML += `<p><strong>${categoria}:</strong> ${melhor.nome} (${calculateScore(melhor).toFixed(1)} pontos)</p>`;
+                    }
+                });
+                analysisHTML += '</div>';
+            }
+
+            // 2. Fornecedores com maior melhoria
+            const fornecedoresComHistorico = suppliers.filter(s => s.history && s.history.length >= 2);
+            if (fornecedoresComHistorico.length > 0) {
+                const melhorias = fornecedoresComHistorico.map(supplier => {
+                    const firstScore = supplier.history[0].score;
+                    const lastScore = supplier.history[supplier.history.length - 1].score;
+                    return {
+                        supplier: supplier,
+                        improvement: lastScore - firstScore
+                    };
+                }).sort((a, b) => b.improvement - a.improvement);
+
+                analysisHTML += '<div class="analysis-card"><h6><i class="fas fa-chart-line me-2"></i>Fornecedores em Evolução</h6>';
+                
+                const topImprovement = melhorias.filter(m => m.improvement > 0).slice(0, 3);
+                if (topImprovement.length > 0) {
+                    analysisHTML += '<p><strong>Maiores Melhorias:</strong></p><ul>';
+                    topImprovement.forEach(item => {
+                        analysisHTML += `<li>${item.supplier.nome}: +${item.improvement.toFixed(1)} pontos</li>`;
+                    });
+                    analysisHTML += '</ul>';
+                }
+
+                const topDecline = melhorias.filter(m => m.improvement < -0.1).slice(0, 3);
+                if (topDecline.length > 0) {
+                    analysisHTML += '<p><strong>Atenção - Declínio na Performance:</strong></p><ul>';
+                    topDecline.forEach(item => {
+                        analysisHTML += `<li>${item.supplier.nome}: ${item.improvement.toFixed(1)} pontos</li>`;
+                    });
+                    analysisHTML += '</ul>';
+                }
+                analysisHTML += '</div>';
+            }
+
+            // 3. Análise de DDE
+            const fornecedoresComDDE = suppliers.filter(s => s.dde && s.dde > 0);
+            if (fornecedoresComDDE.length > 0) {
+                const ddeAnalysis = {
+                    critico: fornecedoresComDDE.filter(s => s.dde <= 30),
+                    adequado: fornecedoresComDDE.filter(s => s.dde > 30 && s.dde <= 90),
+                    excesso: fornecedoresComDDE.filter(s => s.dde > 90)
+                };
+
+                analysisHTML += '<div class="analysis-card"><h6><i class="fas fa-boxes me-2"></i>Análise de Gestão de Estoque (DDE)</h6>';
+                
+                if (ddeAnalysis.critico.length > 0) {
+                    analysisHTML += `<p><span class="badge bg-danger">Crítico</span> <strong>${ddeAnalysis.critico.length} fornecedor(es)</strong> com estoque crítico (≤30 dias): `;
+                    analysisHTML += ddeAnalysis.critico.map(s => s.nome).join(', ') + '</p>';
+                }
+                
+                if (ddeAnalysis.adequado.length > 0) {
+                    analysisHTML += `<p><span class="badge bg-success">Adequado</span> <strong>${ddeAnalysis.adequado.length} fornecedor(es)</strong> com gestão adequada (31-90 dias)</p>`;
+                }
+                
+                if (ddeAnalysis.excesso.length > 0) {
+                    analysisHTML += `<p><span class="badge bg-warning">Excesso</span> <strong>${ddeAnalysis.excesso.length} fornecedor(es)</strong> com possível excesso de estoque (>90 dias): `;
+                    analysisHTML += ddeAnalysis.excesso.map(s => s.nome).join(', ') + '</p>';
+                }
+                
+                analysisHTML += '</div>';
+            }
+
+            // 4. Recomendações
+            const sortedSuppliers = [...suppliers].sort((a, b) => calculateScore(b) - calculateScore(a));
+            if (sortedSuppliers.length > 0) {
+                analysisHTML += '<div class="analysis-card"><h6><i class="fas fa-lightbulb me-2"></i>Recomendações</h6>';
+                
+                const topPerformer = sortedSuppliers[0];
+                const bottomPerformer = sortedSuppliers[sortedSuppliers.length - 1];
+                
+                analysisHTML += `<p><strong>Melhor Performance:</strong> ${topPerformer.nome} (${calculateScore(topPerformer).toFixed(1)} pontos) - Use como referência para outros fornecedores.</p>`;
+                
+                if (calculateScore(bottomPerformer) < 3) {
+                    analysisHTML += `<p><strong>Atenção:</strong> ${bottomPerformer.nome} (${calculateScore(bottomPerformer).toFixed(1)} pontos) precisa de melhoria urgente ou reavaliação da parceria.</p>`;
+                }
+                
+                analysisHTML += '</div>';
+            }
+
+            analysisContainer.innerHTML = analysisHTML;
+        }
+
+        function editSupplier(id) {
+            const supplier = suppliers.find(s => s.id === id);
+            if (!supplier) return;
+
+            editingId = id;
+            document.getElementById('formTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Editar Fornecedor';
+            
+            // Preencher formulário
+            document.getElementById('nome').value = supplier.nome;
+            document.getElementById('categoria').value = supplier.categoria || '';
+            document.getElementById('qualidade').value = supplier.qualidade;
+            document.getElementById('entrega').value = supplier.entrega;
+            document.getElementById('preco').value = supplier.preco;
+            document.getElementById('comunicacao').value = supplier.comunicacao;
+            document.getElementById('suporte').value = supplier.suporte;
+            document.getElementById('faturamentoR').value = supplier.faturamentoR;
+            document.getElementById('estoque').value = supplier.estoque;
+            document.getElementById('dde').value = supplier.dde;
+            document.getElementById('estoque120').value = supplier.estoque120;
+
+            // Scroll para o formulário
+            document.getElementById('supplierForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function deleteSupplier(id) {
+            if (!confirm('Tem certeza que deseja excluir este fornecedor?')) return;
+            
+            suppliers = suppliers.filter(s => s.id !== id);
+            await saveToSheets();
+            updateDisplay();
+            updateSupplierSelectors();
+            generateIntelligentAnalysis();
+        }
+
+        function cancelEdit() {
+            editingId = null;
+            document.getElementById('supplierForm').reset();
+            document.getElementById('formTitle').innerHTML = '<i class="fas fa-plus-circle me-2"></i>Cadastrar Novo Fornecedor';
+        }
+    </script>
+</body>
+</html>
+
